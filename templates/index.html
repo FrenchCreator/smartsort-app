@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartSort Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div id="auth-modal" class="modal-overlay hidden">
+        <div class="auth-box" style="position:relative;">
+            <span onclick="fermerModaleAuth()" style="position:absolute; top:16px; right:20px; cursor:pointer; color:#94a3b8; font-size:1.2rem;">✖</span>
+            <h2 id="auth-title">Débloque +5 tris gratuits 🎁</h2>
+            <p id="auth-sub">Crée un compte gratuit avec ton email pour passer de 2 à 7 tris offerts.</p>
+            <input type="email" id="email" placeholder="Ton adresse email">
+            <input type="password" id="password" placeholder="Mot de passe">
+            <button class="btn-primary" style="width:100%" onclick="soumettreAuth()" id="auth-btn">Créer mon compte (+5 tris)</button>
+            <p style="margin-top:16px; text-align:center; cursor:pointer; color:#38bdf8; font-size:0.85rem;" onclick="basculerModeAuth()" id="auth-switch">
+                Déjà un compte ? Se connecter
+            </p>
+        </div>
+    </div>
+
+   <div class="logo" style="display:flex; align-items:center; gap:10px;">
+    <svg xmlns="http://w3.org" viewBox="0 0 256 256" width="32" height="32">
+        <rect width="256" height="256" rx="56" fill="#0f172a"/>
+        <path d="M48 76 C48 65 57 56 68 56 L104 56 L120 74 L188 74 C199 74 208 83 208 94 L208 110 L48 110 Z" fill="#0284c7"/>
+        <rect x="48" y="84" width="160" height="116" rx="18" fill="#38bdf8"/>
+        <rect x="76" y="114" width="104" height="12" rx="6" fill="#ffffff"/>
+        <rect x="76" y="138" width="76" height="12" rx="6" fill="#e0f2fe"/>
+        <rect x="76" y="162" width="48" height="12" rx="6" fill="#bae6fd"/>
+        <path d="M182 146 L186 158 L198 162 L186 166 L182 178 L178 166 L166 162 L178 158 Z" fill="#fde047"/>
+    </svg>
+    <span>SmartSort Pro</span>
+</div>
+
+
+            <div class="nav-item active" onclick="changerOnglet('trieur', this)">📁 Explorateur & Tri</div>
+            <div class="nav-item" onclick="changerOnglet('parametres', this)">⚙️ Paramètres</div>
+            <div class="nav-item" onclick="changerOnglet('abonnement', this)">💎 Passer Pro (4,99 €)</div>
+
+            <div class="user-card">
+                <div id="user-email" style="font-weight:bold; margin-bottom:4px;">Mode Invité</div>
+                <div style="color:#38bdf8; margin-bottom:10px;">Crédits : <span id="user-credits">2</span> restant(s)</div>
+                <button id="sidebar-auth-btn" class="btn-primary" style="width:100%; font-size:0.8rem;" onclick="ouvrirModaleAuth('register')">
+                    🎁 Créer un compte (+5 tris)
+                </button>
+                <button id="sidebar-logout-btn" class="btn-secondary hidden" style="width:100%; font-size:0.8rem;" onclick="deconnexion()">
+                    Se déconnecter
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="tab-trieur">
+                <div id="guest-banner" class="bonus-banner">
+                    <div>
+                        <strong>👋 Tu utilises la version Invité (2 essais gratuits).</strong>
+                        <span style="font-size:0.9rem; display:block; color:#dbeafe;">Crée un compte gratuit en 10 secondes pour débloquer +5 tris supplémentaires !</span>
+                    </div>
+                    <button class="btn-secondary" style="background:#0f172a; font-weight:bold;" onclick="ouvrirModaleAuth('register')">
+                        Débloquer mes 5 tris 🎁
+                    </button>
+                </div>
+
+                <div class="header-bar">
+                    <h1>Trieur d'Explorateur de Fichiers</h1>
+                    <span class="credits-badge">⚡ <span id="header-credits">2</span> crédit(s) disponible(s)</span>
+                </div>
+
+                <div class="card">
+                    <h3>1. Choisis le dossier à nettoyer sur ton ordinateur</h3>
+                    <div class="folder-picker">
+                        <button class="btn-secondary" onclick="ouvrirExplorateur()">📂 Parcourir mon PC...</button>
+                        <span id="chemin-affiche" style="color:#94a3b8;">Aucun dossier sélectionné</span>
+                    </div>
+                    <div id="apercu-fichiers" class="file-preview hidden"></div>
+                </div>
+
+                <div class="card" style="margin-top:20px;">
+                    <h3>2. Choisis ta règle de tri</h3>
+                    <div class="options-grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <div class="option-card selected" onclick="choisirMode('alpha_pdf', this)">
+                            <h4>🔤 PDF Alphabétique</h4>
+                            <p style="color:#94a3b8; font-size:0.82rem; margin-top:6px;">Numérote tes PDF de A à Z (01_, 02_...) directement dans ton dossier.</p>
+                        </div>
+                        <div class="option-card" onclick="choisirMode('type', this)">
+                            <h4>🗂️ Par Type de Fichier</h4>
+                            <p style="color:#94a3b8; font-size:0.82rem; margin-top:6px;">Range Images, Vidéos, PDF, Code et Archives dans des dossiers propres.</p>
+                        </div>
+                        <div class="option-card" onclick="choisirMode('intelligent', this)">
+                            <h4>🧠 Tri IA (Factures / Cours)</h4>
+                            <p style="color:#94a3b8; font-size:0.82rem; margin-top:6px;">Lit l'intérieur des PDF pour séparer Factures, Devis et Cours.</p>
+                        </div>
+                        <div class="option-card" onclick="choisirMode('doublons', this)">
+                            <h4>👯 Détecteur Doublons</h4>
+                            <p style="color:#94a3b8; font-size:0.82rem; margin-top:6px;">Repère les fichiers identiques cachés et les isole pour libérer de l'espace.</p>
+                        </div>
+                        <div class="option-card" onclick="choisirMode('date', this)">
+                            <h4>📅 Par Date (Année-Mois)</h4>
+                            <p style="color:#94a3b8; font-size:0.82rem; margin-top:6px;">Classe tes photos et documents par période (2026-12, etc.).</p>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:12px; margin-top:24px;">
+                        <button class="btn-primary" style="flex:2; padding:16px;" onclick="lancerTri()">
+                            ⚡ Appliquer le tri dans mon dossier
+                        </button>
+                        <button id="btn-annuler" class="btn-secondary hidden" style="flex:1; padding:16px; background:#dc2626;" onclick="annulerTri()">
+                            ↩️ Annuler le dernier tri
+                        </button>
+                    </div>
+                    <div id="resultat-tri" style="margin-top:14px; color:#34d399; font-weight:bold;"></div>
+                </div>
+            </div>
+
+            <div id="tab-parametres" class="hidden">
+                <h1>Paramètres du logiciel</h1>
+                <div class="card" style="margin-top:20px;">
+                    <label style="display:flex; align-items:center; gap:12px; cursor:pointer;">
+                        <input type="checkbox" id="opt-sous-dossiers" checked style="width:18px; height:18px;">
+                        <span>Créer automatiquement des sous-dossiers par catégorie (Images, PDF_Factures, etc.)</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="tab-abonnement" class="hidden">
+                <h1>Passe à SmartSort Pro</h1>
+                <div class="card" style="margin-top:20px;">
+                    <h3>Besoin de plus que les 7 tris gratuits ?</h3>
+                    <p style="color:#94a3b8; margin:12px 0 20px 0;">Débloque les tris illimités, le détecteur de doublons avancé et le support prioritaire.</p>
+                    <button class="btn-primary" onclick="alert('Branche ici ton lien de paiement Stripe / Lemon Squeezy !')">
+                        Passer Pro Illimité — 4,99 € / mois
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let modeAuth = "register";
+        let cheminSelectionne = "";
+        let modeTriActuel = "alpha_pdf";
+
+        window.onload = rafraichirStatut;
+
+        async function rafraichirStatut() {
+            const res = await fetch("/api/status");
+            const data = await res.json();
+            document.getElementById("user-email").textContent = data.email;
+            document.getElementById("user-credits").textContent = data.credits;
+            document.getElementById("header-credits").textContent = data.credits;
+
+            const btnAnnuler = document.getElementById("btn-annuler");
+            if (data.can_undo) {
+                btnAnnuler.classList.remove("hidden");
+            } else {
+                btnAnnuler.classList.add("hidden");
+            }
+
+            if (data.logged_in) {
+                document.getElementById("guest-banner").classList.add("hidden");
+                document.getElementById("sidebar-auth-btn").classList.add("hidden");
+                document.getElementById("sidebar-logout-btn").classList.remove("hidden");
+            } else {
+                document.getElementById("guest-banner").classList.remove("hidden");
+                document.getElementById("sidebar-auth-btn").classList.remove("hidden");
+                document.getElementById("sidebar-logout-btn").classList.add("hidden");
+            }
+        }
+
+        function ouvrirModaleAuth(mode) {
+            modeAuth = mode;
+            majTexteModale();
+            document.getElementById("auth-modal").classList.remove("hidden");
+        }
+
+        function fermerModaleAuth() {
+            document.getElementById("auth-modal").classList.add("hidden");
+        }
+
+        function basculerModeAuth() {
+            modeAuth = (modeAuth === "login") ? "register" : "login";
+            majTexteModale();
+        }
+
+        function majTexteModale() {
+            document.getElementById("auth-title").textContent = modeAuth === "register" ? "Débloque +5 tris gratuits 🎁" : "Connexion à ton compte";
+            document.getElementById("auth-sub").textContent = modeAuth === "register" ? "Crée un compte gratuit avec ton email pour passer de 2 à 7 tris offerts." : "Connecte-toi pour retrouver tes crédits.";
+            document.getElementById("auth-btn").textContent = modeAuth === "register" ? "Créer mon compte (+5 tris)" : "Se connecter";
+            document.getElementById("auth-switch").textContent = modeAuth === "register" ? "Déjà un compte ? Se connecter" : "Pas de compte ? Créer un compte (+5 tris)";
+        }
+
+        async function soumettreAuth() {
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const url = modeAuth === "login" ? "/api/login" : "/api/register";
+
+            const res = await fetch(url, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({email: email, password: password})
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                alert(data.error);
+                return;
+            }
+            fermerModaleAuth();
+            rafraichirStatut();
+        }
+
+        async function deconnexion() {
+            await fetch("/api/logout", {method: "POST"});
+            rafraichirStatut();
+        }
+
+        function changerOnglet(tab, el) {
+            document.querySelectorAll(".nav-item").forEach(function(n) { n.classList.remove("active"); });
+            el.classList.add("active");
+            ["trieur", "parametres", "abonnement"].forEach(function(t) {
+                document.getElementById("tab-" + t).classList.add("hidden");
+            });
+            document.getElementById("tab-" + tab).classList.remove("hidden");
+        }
+
+        async function ouvrirExplorateur() {
+            const res = await fetch("/api/choisir-dossier");
+            const data = await res.json();
+            if (data.chemin) {
+                cheminSelectionne = data.chemin;
+                document.getElementById("chemin-affiche").textContent = data.chemin + " (" + data.nb_fichiers + " fichiers détectés)";
+                const apercu = document.getElementById("apercu-fichiers");
+                apercu.classList.remove("hidden");
+                apercu.innerHTML = "<strong>Aperçu du dossier :</strong><br>" + data.liste.join("<br>");
+            }
+        }
+
+        function choisirMode(mode, el) {
+            modeTriActuel = mode;
+            document.querySelectorAll(".option-card").forEach(function(c) { c.classList.remove("selected"); });
+            el.classList.add("selected");
+        }
+
+        async function lancerTri() {
+            if (!cheminSelectionne) {
+                alert("Choisis d'abord un dossier dans ton explorateur !");
+                return;
+            }
+            const sousDossiers = document.getElementById("opt-sous-dossiers").checked;
+            const res = await fetch("/api/executer-tri", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    chemin: cheminSelectionne,
+                    mode: modeTriActuel,
+                    sous_dossiers: sousDossiers
+                })
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                if (data.error === "QUOTA_INVITE") {
+                    alert(data.message);
+                    ouvrirModaleAuth("register");
+                } else if (data.error === "QUOTA_MEMBRE") {
+                    alert(data.message);
+                    changerOnglet("abonnement", document.querySelectorAll(".nav-item")[2]);
+                } else {
+                    alert(data.error);
+                }
+            } else {
+                document.getElementById("resultat-tri").textContent = data.message;
+                rafraichirStatut();
+                ouvrirExplorateur();
+            }
+        }
+
+        async function annulerTri() {
+            const res = await fetch("/api/annuler-tri", {method: "POST"});
+            const data = await res.json();
+            if (!res.ok) {
+                alert(data.error);
+            } else {
+                document.getElementById("resultat-tri").textContent = data.message;
+                rafraichirStatut();
+                if (cheminSelectionne) ouvrirExplorateur();
+            }
+        }
+    </script>
+</body>
+</html>

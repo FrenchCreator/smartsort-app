@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>SmartSort Mobile</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        body { background: #0b1120; color: #f8fafc; padding-bottom: 80px; }
+        .header { background: #111827; padding: 18px 20px; border-bottom: 1px solid #1f2937; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+        .header h1 { font-size: 1.2rem; color: #38bdf8; }
+        .container { padding: 20px; max-width: 500px; margin: auto; }
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+        .btn { background: #3b82f6; color: white; border: none; padding: 14px; border-radius: 12px; width: 100%; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 12px; }
+        .btn-sec { background: #334155; color: white; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+        .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+        .mode-btn { background: #0f172a; border: 2px solid #334155; padding: 14px 10px; border-radius: 12px; text-align: center; cursor: pointer; font-size: 0.9rem; }
+        .mode-btn.active { border-color: #38bdf8; background: #38bdf815; }
+        /* GROUPES D'APPLIS (BULLE STYLE IPHONE/ANDROID) */
+        .groups-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+        .app-group { background: #1e293b; border: 1px solid #334155; border-radius: 20px; padding: 16px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .app-group:active { transform: scale(0.96); }
+        .mini-icons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: #0f172a; padding: 10px; border-radius: 14px; margin-bottom: 10px; }
+        .mini-dot { background: #3b82f630; color: #38bdf8; border-radius: 8px; padding: 6px; font-size: 1.1rem; }
+        /* POPUP GROUPE OUVERT */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 50; padding: 20px; }
+        .modal-box { background: #1e293b; border: 1px solid #475569; border-radius: 24px; padding: 24px; width: 100%; max-width: 360px; }
+        .apps-inside { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+        .app-icon { background: #0f172a; padding: 12px 6px; border-radius: 14px; text-align: center; text-decoration: none; color: white; font-size: 0.78rem; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        /* BARRE NAVIGATION BAS MOBILE */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; border-top: 1px solid #1f2937; display: flex; justify-content: space-around; padding: 12px 0; z-index: 20; }
+        .nav-tab { color: #94a3b8; font-size: 0.85rem; font-weight: 600; cursor: pointer; text-align: center; }
+        .nav-tab.active { color: #38bdf8; }
+        .hidden { display: none !important; }
+        input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>⚡ SmartSort Mobile</h1>
+        <span style="font-size:0.8rem; background:#1e293b; padding:5px 10px; border-radius:20px; color:#34d399;">● En ligne</span>
+    </div>
+
+    <div class="container">
+        <!-- ONGLET 1 : TRIEUR PHOTOS & FICHIERS -->
+        <div id="tab-photos">
+            <div class="card">
+                <h3>📸 Nettoyeur Photos & Fichiers</h3>
+                <p style="color:#94a3b8; font-size:0.85rem; margin-top:6px;">Sélectionne tes photos, captures d'écran ou PDF en vrac pour recevoir un dossier trié.</p>
+                
+                <div class="mode-grid">
+                    <div class="mode-btn active" onclick="setMode('photos', this)">🖼️ Photos & Captures</div>
+                    <div class="mode-btn" onclick="setMode('doublons', this)">👯 Doublons</div>
+                </div>
+
+                <input type="file" id="mobile-files" multiple hidden onchange="majCompteur()">
+                <button class="btn-sec" style="width:100%; padding:16px; border:1px dashed #475569;" onclick="document.getElementById('mobile-files').click()">
+                    📂 Choisir mes photos / fichiers
+                </button>
+                <div id="count-txt" style="text-align:center; margin-top:10px; color:#38bdf8; font-size:0.9rem;">0 fichier sélectionné</div>
+
+                <button class="btn" onclick="envoyerTri()">⚡ Trier et télécharger le ZIP</button>
+                <div id="msg-tri" style="margin-top:12px; text-align:center; color:#34d399; font-weight:600;"></div>
+            </div>
+        </div>
+
+        <!-- ONGLET 2 : GROUPES D'APPLIS (SMART LAUNCHER) -->
+        <div id="tab-groupes" class="hidden">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3>📱 Mes Groupes d'Applis</h3>
+                    <button class="btn-sec" onclick="ouvrirCreationGroupe()">+ Groupe</button>
+                </div>
+                <p style="color:#94a3b8; font-size:0.82rem; margin-top:6px;">Appuie sur une bulle pour ouvrir tes applis rangées.</p>
+                <div class="groups-grid" id="groups-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE : OUVERTURE D'UN GROUPE D'APPLIS -->
+    <div id="modal-groupe" class="modal hidden" onclick="fermerModal(event, 'modal-groupe')">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 id="modal-titre">Nom du groupe</h3>
+                <span style="cursor:pointer; color:#94a3b8; font-size:1.2rem;" onclick="document.getElementById('modal-groupe').classList.add('hidden')">✖</span>
+            </div>
+            <div class="apps-inside" id="apps-list"></div>
+            <hr style="border-color:#334155; margin:14px 0;">
+            <p style="font-size:0.8rem; color:#94a3b8;">Ajouter une appli dans ce groupe :</p>
+            <input type="text" id="new-app-name" placeholder="Nom (ex: TikTok, Snapchat, Pronote)">
+            <input type="text" id="new-app-url" placeholder="Lien web (ex: https://tiktok.com)">
+            <button class="btn" onclick="ajouterAppliAuGroupe()">+ Ajouter à la bulle</button>
+        </div>
+    </div>
+
+    <!-- BARRE DE NAVIGATION EN BAS -->
+    <div class="bottom-nav">
+        <div class="nav-tab active" onclick="switchTab('photos', this)">📸 Trieur Photos</div>
+        <div class="nav-tab" onclick="switchTab('groupes', this)">📱 Groupes d'Applis</div>
+    </div>
+
+    <script>
+        let modeActuel = "photos";
+        let groupeOuvertIndex = 0;
+
+        // Groupes par défaut sauvegardés sur le téléphone (localStorage)
+        let groupes = JSON.parse(localStorage.getItem("smartsort_groupes")) || [
+            { nom: "Réseaux", apps: [
+                { nom: "TikTok", icon: "🎵", url: "https://tiktok.com" },
+                { nom: "Insta", icon: "📸", url: "https://instagram.com" },
+                { nom: "Snap", icon: "👻", url: "https://snapchat.com" },
+                { nom: "Discord", icon: "💬", url: "https://discord.com" }
+            ]},
+            { nom: "Lycée & Outils", apps: [
+                { nom: "YouTube", icon: "▶️", url: "https://youtube.com" },
+                { nom: "Google", icon: "🔍", url: "https://google.com" },
+                { nom: "ChatGPT", icon: "🤖", url: "https://chatgpt.com" }
+            ]}
+        ];
+
+        function sauvegarderGroupes() {
+            localStorage.setItem("smartsort_groupes", JSON.stringify(groupes));
+            afficherGroupes();
+        }
+
+        function afficherGroupes() {
+            const container = document.getElementById("groups-container");
+            container.innerHTML = "";
+            groupes.forEach(function(g, idx) {
+                let apercu = "";
+                for (let i = 0; i < 4; i++) {
+                    apercu += '<div class="mini-dot">' + (g.apps[i] ? g.apps[i].icon : "•") + '</div>';
+                }
+                container.innerHTML += '<div class="app-group" onclick="ouvrirGroupe(' + idx + ')">' +
+                    '<div class="mini-icons">' + apercu + '</div>' +
+                    '<strong>' + g.nom + '</strong><br>' +
+                    '<span style="font-size:0.75rem; color:#94a3b8;">' + g.apps.length + ' applis</span></div>';
+            });
+        }
+
+        function ouvrirGroupe(idx) {
+            groupeOuvertIndex = idx;
+            const g = groupes[idx];
+            document.getElementById("modal-titre").textContent = g.nom;
+            const list = document.getElementById("apps-list");
+            list.innerHTML = "";
+            g.apps.forEach(function(a) {
+                list.innerHTML += '<a href="' + a.url + '" target="_blank" class="app-icon">' +
+                    '<span style="font-size:1.6rem;">' + a.icon + '</span><span>' + a.nom + '</span></a>';
+            });
+            document.getElementById("modal-groupe").classList.remove("hidden");
+        }
+
+        function ouvrirCreationGroupe() {
+            const nom = prompt("Nom du nouveau groupe (ex: Jeux, Musique) :");
+            if (nom) {
+                groupes.push({ nom: nom, apps: [] });
+                sauvegarderGroupes();
+            }
+        }
+
+        function ajouterAppliAuGroupe() {
+            const nom = document.getElementById("new-app-name").value.trim();
+            let url = document.getElementById("new-app-url").value.trim();
+            if (!nom) return alert("Entre le nom de l'appli !");
+            if (!url.startsWith("http")) url = "https://" + url;
+            groupes[groupeOuvertIndex].apps.push({ nom: nom, icon: "🚀", url: url });
+            document.getElementById("new-app-name").value = "";
+            document.getElementById("new-app-url").value = "";
+            sauvegarderGroupes();
+            ouvrirGroupe(groupeOuvertIndex);
+        }
+
+        function switchTab(tab, el) {
+            document.querySelectorAll(".nav-tab").forEach(function(t) { t.classList.remove("active"); });
+            el.classList.add("active");
+            document.getElementById("tab-photos").classList.add("hidden");
+            document.getElementById("tab-groupes").classList.add("hidden");
+            document.getElementById("tab-" + tab).classList.remove("hidden");
+            if (tab === "groupes") afficherGroupes();
+        }
+
+        function setMode(m, el) {
+            modeActuel = m;
+            document.querySelectorAll(".mode-btn").forEach(function(b) { b.classList.remove("active"); });
+            el.classList.add("active");
+        }
+
+        function majCompteur() {
+            const n = document.getElementById("mobile-files").files.length;
+            document.getElementById("count-txt").textContent = n + " fichier(s) sélectionné(s)";
+        }
+
+        async function envoyerTri() {
+            const files = document.getElementById("mobile-files").files;
+            if (files.length === 0) return alert("Choisis d'abord tes photos ou fichiers !");
+            const fd = new FormData();
+            fd.append("mode", modeActuel);
+            for (let i = 0; i < files.length; i++) fd.append("fichiers", files[i]);
+
+            document.getElementById("msg-tri").textContent = "⏳ Tri en cours...";
+            const res = await fetch("/trier-mobile", { method: "POST", body: fd });
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "SmartSort_Mobile.zip";
+            a.click();
+            document.getElementById("msg-tri").textContent = "✅ Dossier trié téléchargé !";
+        }
+    </script>
+</body>
+</html>
