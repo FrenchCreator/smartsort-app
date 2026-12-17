@@ -3,125 +3,169 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <title>SmartSort Mobile</title>
+    <title>SmartSort AI</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-        body { background: #0b1120; color: #f8fafc; padding-bottom: 80px; }
-        .header { background: #111827; padding: 18px 20px; border-bottom: 1px solid #1f2937; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
-        .header h1 { font-size: 1.2rem; color: #38bdf8; }
-        .container { padding: 20px; max-width: 500px; margin: auto; }
-        .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; margin-bottom: 18px; }
-        .btn { background: #3b82f6; color: white; border: none; padding: 14px; border-radius: 12px; width: 100%; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 12px; }
-        .btn-sec { background: #334155; color: white; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
+        body { background: #060913; color: #f8fafc; padding-bottom: 90px; }
+        .header { background: #0b1120; padding: 16px 20px; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: #38bdf8; }
+        .streak-pill { background: #10b98125; border: 1px solid #10b981; color: #34d399; padding: 5px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+        .container { padding: 18px; max-width: 480px; margin: auto; }
+        .card { background: #111827; border: 1px solid #1e293b; border-radius: 20px; padding: 20px; margin-bottom: 16px; }
+        .btn-glow { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: white; border: none; padding: 15px; border-radius: 14px; width: 100%; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 14px; }
+        .btn-sec { background: #1e293b; color: white; border: 1px solid #334155; padding: 10px 14px; border-radius: 12px; font-weight: 600; cursor: pointer; }
         .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
-        .mode-btn { background: #0f172a; border: 2px solid #334155; padding: 14px 10px; border-radius: 12px; text-align: center; cursor: pointer; font-size: 0.9rem; }
-        .mode-btn.active { border-color: #38bdf8; background: #38bdf815; }
-        /* GROUPES D'APPLIS (BULLE STYLE IPHONE/ANDROID) */
-        .groups-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
-        .app-group { background: #1e293b; border: 1px solid #334155; border-radius: 20px; padding: 16px; text-align: center; cursor: pointer; transition: 0.2s; }
-        .app-group:active { transform: scale(0.96); }
-        .mini-icons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: #0f172a; padding: 10px; border-radius: 14px; margin-bottom: 10px; }
-        .mini-dot { background: #3b82f630; color: #38bdf8; border-radius: 8px; padding: 6px; font-size: 1.1rem; }
-        /* POPUP GROUPE OUVERT */
-        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 50; padding: 20px; }
-        .modal-box { background: #1e293b; border: 1px solid #475569; border-radius: 24px; padding: 24px; width: 100%; max-width: 360px; }
-        .apps-inside { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
-        .app-icon { background: #0f172a; padding: 12px 6px; border-radius: 14px; text-align: center; text-decoration: none; color: white; font-size: 0.78rem; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-        /* BARRE NAVIGATION BAS MOBILE */
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; border-top: 1px solid #1f2937; display: flex; justify-content: space-around; padding: 12px 0; z-index: 20; }
-        .nav-tab { color: #94a3b8; font-size: 0.85rem; font-weight: 600; cursor: pointer; text-align: center; }
+        .mode-btn { background: #0b1120; border: 1.5px solid #334155; padding: 14px 10px; border-radius: 14px; text-align: center; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+        .mode-btn.active { border-color: #38bdf8; background: #38bdf820; }
+        .swipe-stage { width: 100%; height: 320px; margin: 16px 0; }
+        .swipe-card { width: 100%; height: 100%; background: #0f172a; border-radius: 20px; border: 2px solid #38bdf840; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; touch-action: none; transition: transform 0.2s, opacity 0.2s; }
+        .swipe-card img { width: 100%; height: 255px; object-fit: cover; pointer-events: none; }
+        .swipe-info { padding: 10px 14px; display: flex; justify-content: space-between; font-size: 0.82rem; background: #0b1120; }
+        .swipe-actions { display: flex; justify-content: center; gap: 24px; margin-top: 12px; }
+        .circle-btn { width: 60px; height: 60px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; background: #0f172a; }
+        .btn-trash { border: 2px solid #f43f5e; color: #f43f5e; }
+        .btn-keep { border: 2px solid #10b981; color: #10b981; }
+        .groups-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+        .app-group { background: #0b1120; border: 1px solid #334155; border-radius: 22px; padding: 14px; text-align: center; cursor: pointer; }
+        .mini-icons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #1e293b; padding: 10px; border-radius: 14px; margin-bottom: 10px; }
+        .mini-app-img { width: 32px; height: 32px; border-radius: 8px; margin: auto; }
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 60; padding: 20px; }
+        .modal-box { background: #111827; border: 1px solid #334155; border-radius: 24px; padding: 22px; width: 100%; max-width: 360px; }
+        .apps-inside { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+        .app-icon { background: #1e293b; padding: 12px 6px; border-radius: 16px; text-align: center; font-size: 0.78rem; position: relative; }
+        .app-icon img { width: 38px; height: 38px; border-radius: 10px; }
+        .del-badge { position: absolute; top: -6px; right: -6px; background: #f43f5e; color: white; width: 20px; height: 20px; border-radius: 50%; border: none; cursor: pointer; }
+        .bottom-nav { position: fixed; bottom: 12px; left: 16px; right: 16px; max-width: 450px; margin: auto; background: #111827; border: 1px solid #334155; border-radius: 20px; display: flex; justify-content: space-around; padding: 12px 0; z-index: 40; }
+        .nav-tab { color: #94a3b8; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
         .nav-tab.active { color: #38bdf8; }
         .hidden { display: none !important; }
-        input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: white; margin-top: 8px; }
+        input[type="text"] { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #334155; background: #0b1120; color: white; margin-top: 8px; }
     </style>
 </head>
+
 <body>
     <div class="header">
-        <h1>⚡ SmartSort Mobile</h1>
-        <span style="font-size:0.8rem; background:#1e293b; padding:5px 10px; border-radius:20px; color:#34d399;">● En ligne</span>
+        <div class="brand">
+            <svg ns=xmlns="http://w3.org" viewBox="0 0 256 256" width="30" height="30">
+                <rect width="256" height="256" rx="56" fill="#0f172a"/>
+                <path d="M55 70 C55 60 63 52 73 52 L115 52 L130 68 L183 68 C193 68 201 76 201 86 L201 115 L55 115 Z" fill="#0284c7"/>
+                <rect x="82" y="78" width="44" height="52" rx="6" fill="#ffffff"/>
+                <rect x="148" y="62" width="18" height="65" rx="4" fill="#facc15"/>
+                <polygon points="157,42 166,62 148,62" fill="#fde68a"/>
+                <rect x="55" y="106" width="146" height="96" rx="18" fill="#38bdf8"/>
+            </svg>
+            <span>SmartSort AI</span>
+        </div>
+        <span class="streak-pill" id="space-saved">✨ 0 Mo libérés</span>
     </div>
 
     <div class="container">
-        <!-- ONGLET 1 : TRIEUR PHOTOS & FICHIERS -->
         <div id="tab-photos">
             <div class="card">
-                <h3>📸 Nettoyeur Photos & Fichiers</h3>
-                <p style="color:#94a3b8; font-size:0.85rem; margin-top:6px;">Sélectionne tes photos, captures d'écran ou PDF en vrac pour recevoir un dossier trié.</p>
-                
+                <h3>⚡ Nettoyeur & Tri Intelligent</h3>
+                <p style="color:#94a3b8; font-size:0.83rem; margin-top:6px;">Sélectionne tes photos, captures ou fichiers en vrac :</p>
                 <div class="mode-grid">
-                    <div class="mode-btn active" onclick="setMode('photos', this)">🖼️ Photos & Captures</div>
+                    <div class="mode-btn active" onclick="setMode('photos', this)">🖼️ Tri Auto</div>
+                    <div class="mode-btn" onclick="setMode('swipe', this)">🔥 Swipe Tinder</div>
+                    <div class="mode-btn" onclick="setMode('compresser', this)">🗜️ Compresser (-70%)</div>
                     <div class="mode-btn" onclick="setMode('doublons', this)">👯 Doublons</div>
                 </div>
-
-                <input type="file" id="mobile-files" multiple hidden onchange="majCompteur()">
-                <button class="btn-sec" style="width:100%; padding:16px; border:1px dashed #475569;" onclick="document.getElementById('mobile-files').click()">
-                    📂 Choisir mes photos / fichiers
+                <input type="file" id="mobile-files" multiple hidden onchange="gererSelection()">
+                <button class="btn-sec" style="width:100%; padding:16px; border:1.5px dashed #38bdf8;" onclick="document.getElementById('mobile-files').click()">
+                    📂 Sélectionner mes photos / fichiers
                 </button>
-                <div id="count-txt" style="text-align:center; margin-top:10px; color:#38bdf8; font-size:0.9rem;">0 fichier sélectionné</div>
+                <div id="count-txt" style="text-align:center; margin-top:10px; color:#38bdf8; font-size:0.88rem; font-weight:600;">Aucun fichier sélectionné</div>
 
-                <button class="btn" onclick="envoyerTri()">⚡ Trier et télécharger le ZIP</button>
-                <div id="msg-tri" style="margin-top:12px; text-align:center; color:#34d399; font-weight:600;"></div>
+                <div id="swipe-zone" class="hidden">
+                    <div class="swipe-stage">
+                        <div class="swipe-card" id="current-card">
+                            <img id="card-img" src="" alt="Aperçu">
+                            <div class="swipe-info">
+                                <span id="card-name" style="font-weight:bold; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">photo.jpg</span>
+                                <span id="card-size" style="color:#38bdf8;">0 Mo</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p style="text-align:center; font-size:0.8rem; color:#94a3b8;">👈 Swipe Gauche = Supprimer • Swipe Droite = Garder 👉</p>
+                    <div class="swipe-actions">
+                        <button class="circle-btn btn-trash" onclick="actionSwipe(false)">✖</button>
+                        <button class="circle-btn btn-keep" onclick="actionSwipe(true)">❤</button>
+                    </div>
+                </div>
+
+                <button id="btn-download" class="btn-glow" onclick="envoyerTri()">⚡ Lancer et télécharger le ZIP</button>
+                <div id="msg-tri" style="margin-top:12px; text-align:center; color:#34d399; font-weight:700; font-size:0.9rem;"></div>
             </div>
         </div>
 
-        <!-- ONGLET 2 : GROUPES D'APPLIS (SMART LAUNCHER) -->
         <div id="tab-groupes" class="hidden">
             <div class="card">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>📱 Mes Groupes d'Applis</h3>
-                    <button class="btn-sec" onclick="ouvrirCreationGroupe()">+ Groupe</button>
+                    <h3>📱 Mes Bulles d'Applis</h3>
+                    <button class="btn-sec" style="border-color:#38bdf8; color:#38bdf8;" onclick="ouvrirCreationGroupe()">+ Groupe</button>
                 </div>
-                <p style="color:#94a3b8; font-size:0.82rem; margin-top:6px;">Appuie sur une bulle pour ouvrir tes applis rangées.</p>
+                <p style="color:#94a3b8; font-size:0.82rem; margin-top:6px;">Appuie sur une bulle pour ouvrir tes applis avec leurs vrais logos.</p>
                 <div class="groups-grid" id="groups-container"></div>
             </div>
         </div>
     </div>
 
-    <!-- MODALE : OUVERTURE D'UN GROUPE D'APPLIS -->
-    <div id="modal-groupe" class="modal hidden" onclick="fermerModal(event, 'modal-groupe')">
+    <div id="modal-groupe" class="modal hidden" onclick="document.getElementById('modal-groupe').classList.add('hidden')">
         <div class="modal-box" onclick="event.stopPropagation()">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h3 id="modal-titre">Nom du groupe</h3>
-                <span style="cursor:pointer; color:#94a3b8; font-size:1.2rem;" onclick="document.getElementById('modal-groupe').classList.add('hidden')">✖</span>
+                <h3 id="modal-titre">Groupe</h3>
+                <div style="display:flex; gap:12px; align-items:center;">
+                    <span style="cursor:pointer; color:#f43f5e; font-size:0.85rem; font-weight:bold;" onclick="supprimerGroupeActuel()">🗑️ Suppr.</span>
+                    <span style="cursor:pointer; color:#94a3b8; font-size:1.2rem;" onclick="document.getElementById('modal-groupe').classList.add('hidden')">✖</span>
+                </div>
             </div>
             <div class="apps-inside" id="apps-list"></div>
-            <hr style="border-color:#334155; margin:14px 0;">
-            <p style="font-size:0.8rem; color:#94a3b8;">Ajouter une appli dans ce groupe :</p>
-            <input type="text" id="new-app-name" placeholder="Nom (ex: TikTok, Snapchat, Pronote)">
-            <input type="text" id="new-app-url" placeholder="Lien web (ex: https://tiktok.com)">
-            <button class="btn" onclick="ajouterAppliAuGroupe()">+ Ajouter à la bulle</button>
+            <hr style="border-color:#1e293b; margin:14px 0;">
+            <p style="font-size:0.8rem; color:#94a3b8;">Ajouter une appli (le logo se met tout seul) :</p>
+            <input type="text" id="new-app-name" placeholder="Nom (ex: Netflix, Spotify, Twitch)">
+            <input type="text" id="new-app-url" placeholder="Site (ex: netflix.com)">
+            <button class="btn-glow" onclick="ajouterAppliAuGroupe()">+ Ajouter à la bulle</button>
         </div>
     </div>
 
-    <!-- BARRE DE NAVIGATION EN BAS -->
     <div class="bottom-nav">
-        <div class="nav-tab active" onclick="switchTab('photos', this)">📸 Trieur Photos</div>
-        <div class="nav-tab" onclick="switchTab('groupes', this)">📱 Groupes d'Applis</div>
+        <div class="nav-tab active" onclick="switchTab('photos', this)">⚡ Nettoyeur & Swipe</div>
+        <div class="nav-tab" onclick="switchTab('groupes', this)">📱 Bulles d'Applis</div>
     </div>
 
-    <script>
+        <script>
         let modeActuel = "photos";
         let groupeOuvertIndex = 0;
+        let fichiersSelectionnes = [];
+        let indexSwipe = 0;
+        let indexGardes = [];
+        let moEconomises = 0;
 
-        // Groupes par défaut sauvegardés sur le téléphone (localStorage)
-        let groupes = JSON.parse(localStorage.getItem("smartsort_groupes")) || [
+        function getFavicon(url) {
+            try {
+                const domain = new URL(url.startsWith("http") ? url : "https://" + url).hostname;
+                return "https://google.com" + domain;
+            } catch (e) {
+                return "";
+            }
+        }
+
+        let groupes = JSON.parse(localStorage.getItem("smartsort_v3_groupes")) || [
             { nom: "Réseaux", apps: [
-                { nom: "TikTok", icon: "🎵", url: "https://tiktok.com" },
-                { nom: "Insta", icon: "📸", url: "https://instagram.com" },
-                { nom: "Snap", icon: "👻", url: "https://snapchat.com" },
-                { nom: "Discord", icon: "💬", url: "https://discord.com" }
+                { nom: "TikTok", url: "https://tiktok.com" },
+                { nom: "Instagram", url: "https://instagram.com" },
+                { nom: "Snapchat", url: "https://snapchat.com" },
+                { nom: "Discord", url: "https://discord.com" }
             ]},
-            { nom: "Lycée & Outils", apps: [
-                { nom: "YouTube", icon: "▶️", url: "https://youtube.com" },
-                { nom: "Google", icon: "🔍", url: "https://google.com" },
-                { nom: "ChatGPT", icon: "🤖", url: "https://chatgpt.com" }
+            { nom: "Lycée & IA", apps: [
+                { nom: "YouTube", url: "https://youtube.com" },
+                { nom: "ChatGPT", url: "https://chatgpt.com" },
+                { nom: "GitHub", url: "https://github.com" }
             ]}
         ];
 
         function sauvegarderGroupes() {
-            localStorage.setItem("smartsort_groupes", JSON.stringify(groupes));
+            localStorage.setItem("smartsort_v3_groupes", JSON.stringify(groupes));
             afficherGroupes();
         }
 
@@ -131,7 +175,11 @@
             groupes.forEach(function(g, idx) {
                 let apercu = "";
                 for (let i = 0; i < 4; i++) {
-                    apercu += '<div class="mini-dot">' + (g.apps[i] ? g.apps[i].icon : "•") + '</div>';
+                    if (g.apps[i]) {
+                        apercu += '<img class="mini-app-img" src="' + getFavicon(g.apps[i].url) + '" alt="">';
+                    } else {
+                        apercu += '<div style="width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,0.05);margin:auto;"></div>';
+                    }
                 }
                 container.innerHTML += '<div class="app-group" onclick="ouvrirGroupe(' + idx + ')">' +
                     '<div class="mini-icons">' + apercu + '</div>' +
@@ -146,17 +194,34 @@
             document.getElementById("modal-titre").textContent = g.nom;
             const list = document.getElementById("apps-list");
             list.innerHTML = "";
-            g.apps.forEach(function(a) {
-                list.innerHTML += '<a href="' + a.url + '" target="_blank" class="app-icon">' +
-                    '<span style="font-size:1.6rem;">' + a.icon + '</span><span>' + a.nom + '</span></a>';
+            g.apps.forEach(function(a, appIdx) {
+                list.innerHTML += '<div class="app-icon">' +
+                    '<button class="del-badge" onclick="supprimerAppli(event, ' + appIdx + ')">✖</button>' +
+                    '<a href="' + a.url + '" target="_blank" style="text-decoration:none;color:white;display:flex;flex-direction:column;align-items:center;gap:6px;">' +
+                    '<img src="' + getFavicon(a.url) + '" alt=""><span>' + a.nom + '</span></a></div>';
             });
             document.getElementById("modal-groupe").classList.remove("hidden");
         }
 
+        function supprimerAppli(e, appIdx) {
+            e.stopPropagation();
+            groupes[groupeOuvertIndex].apps.splice(appIdx, 1);
+            sauvegarderGroupes();
+            ouvrirGroupe(groupeOuvertIndex);
+        }
+
+        function supprimerGroupeActuel() {
+            if (confirm("Supprimer ce groupe ?")) {
+                groupes.splice(groupeOuvertIndex, 1);
+                sauvegarderGroupes();
+                document.getElementById("modal-groupe").classList.add("hidden");
+            }
+        }
+
         function ouvrirCreationGroupe() {
-            const nom = prompt("Nom du nouveau groupe (ex: Jeux, Musique) :");
-            if (nom) {
-                groupes.push({ nom: nom, apps: [] });
+            const nom = prompt("Nom de la nouvelle bulle (ex: Jeux, Musique) :");
+            if (nom && nom.trim() !== "") {
+                groupes.push({ nom: nom.trim(), apps: [] });
                 sauvegarderGroupes();
             }
         }
@@ -164,9 +229,9 @@
         function ajouterAppliAuGroupe() {
             const nom = document.getElementById("new-app-name").value.trim();
             let url = document.getElementById("new-app-url").value.trim();
-            if (!nom) return alert("Entre le nom de l'appli !");
+            if (!nom || !url) return alert("Remplis le nom et le site web !");
             if (!url.startsWith("http")) url = "https://" + url;
-            groupes[groupeOuvertIndex].apps.push({ nom: nom, icon: "🚀", url: url });
+            groupes[groupeOuvertIndex].apps.push({ nom: nom, url: url });
             document.getElementById("new-app-name").value = "";
             document.getElementById("new-app-url").value = "";
             sauvegarderGroupes();
@@ -186,29 +251,86 @@
             modeActuel = m;
             document.querySelectorAll(".mode-btn").forEach(function(b) { b.classList.remove("active"); });
             el.classList.add("active");
+            gererSelection();
         }
 
-        function majCompteur() {
-            const n = document.getElementById("mobile-files").files.length;
-            document.getElementById("count-txt").textContent = n + " fichier(s) sélectionné(s)";
+        function gererSelection() {
+            fichiersSelectionnes = Array.from(document.getElementById("mobile-files").files);
+            const n = fichiersSelectionnes.length;
+            document.getElementById("count-txt").textContent = n > 0 ? n + " fichier(s) prêt(s)" : "Aucun fichier sélectionné";
+
+            if (modeActuel === "swipe" && n > 0) {
+                indexSwipe = 0;
+                indexGardes = [];
+                document.getElementById("swipe-zone").classList.remove("hidden");
+                document.getElementById("btn-download").classList.add("hidden");
+                afficherCarteSwipe();
+            } else {
+                document.getElementById("swipe-zone").classList.add("hidden");
+                document.getElementById("btn-download").classList.remove("hidden");
+            }
         }
+
+        function afficherCarteSwipe() {
+            if (indexSwipe >= fichiersSelectionnes.length) {
+                document.getElementById("swipe-zone").classList.add("hidden");
+                document.getElementById("btn-download").classList.remove("hidden");
+                document.getElementById("msg-tri").textContent = "🎉 Tri terminé ! " + indexGardes.length + " photo(s) gardée(s).";
+                return;
+            }
+            const f = fichiersSelectionnes[indexSwipe];
+            document.getElementById("card-name").textContent = f.name;
+            document.getElementById("card-size").textContent = (f.size / (1024 * 1024)).toFixed(2) + " Mo";
+            document.getElementById("card-img").src = URL.createObjectURL(f);
+        }
+
+        function actionSwipe(garder) {
+            const card = document.getElementById("current-card");
+            const f = fichiersSelectionnes[indexSwipe];
+            if (garder) {
+                indexGardes.push(indexSwipe);
+                card.style.transform = "translateX(120px) rotate(12deg)";
+            } else {
+                moEconomises += f.size / (1024 * 1024);
+                document.getElementById("space-saved").textContent = "✨ " + moEconomises.toFixed(1) + " Mo libérés";
+                card.style.transform = "translateX(-120px) rotate(-12deg)";
+            }
+            card.style.opacity = "0";
+            setTimeout(function() {
+                card.style.transition = "none";
+                card.style.transform = "translateX(0) rotate(0)";
+                card.style.opacity = "1";
+                indexSwipe++;
+                afficherCarteSwipe();
+                setTimeout(function() { card.style.transition = "transform 0.2s, opacity 0.2s"; }, 20);
+            }, 200);
+        }
+
+        let touchStartX = 0;
+        const swipeCardEl = document.getElementById("current-card");
+        swipeCardEl.addEventListener("touchstart", function(e) { touchStartX = e.changedTouches[0].screenX; });
+        swipeCardEl.addEventListener("touchend", function(e) {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (diff > 60) actionSwipe(true);
+            else if (diff < -60) actionSwipe(false);
+        });
 
         async function envoyerTri() {
-            const files = document.getElementById("mobile-files").files;
-            if (files.length === 0) return alert("Choisis d'abord tes photos ou fichiers !");
+            if (fichiersSelectionnes.length === 0) return alert("Sélectionne d'abord tes fichiers !");
             const fd = new FormData();
             fd.append("mode", modeActuel);
-            for (let i = 0; i < files.length; i++) fd.append("fichiers", files[i]);
+            fd.append("gardes", JSON.stringify(indexGardes));
+            for (let i = 0; i < fichiersSelectionnes.length; i++) fd.append("fichiers", fichiersSelectionnes[i]);
 
-            document.getElementById("msg-tri").textContent = "⏳ Tri en cours...";
+            document.getElementById("msg-tri").textContent = "⏳ Traitement IA en cours...";
             const res = await fetch("/trier-mobile", { method: "POST", body: fd });
             const blob = await res.blob();
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = "SmartSort_Mobile.zip";
+            a.download = "SmartSort_Pro_Pack.zip";
             a.click();
-            document.getElementById("msg-tri").textContent = "✅ Dossier trié téléchargé !";
+            document.getElementById("msg-tri").textContent = "✅ Pack téléchargé avec succès !";
         }
     </script>
 </body>
